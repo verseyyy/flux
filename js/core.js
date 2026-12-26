@@ -8,12 +8,14 @@ let sync=ld("flux_sync",{url:"",token:"",auto:0,last:""}),tp=0,syncErr="";
 let dirty=ld("flux_dirty",null),edits=0;
 const setDirty=v=>{dirty=v;try{localStorage.setItem("flux_dirty",JSON.stringify(v))}catch(e){}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SKEYS().includes(k)){edits++;setDirty(1)}if(k!=="flux_sync"&&sync&&sync.auto&&sync.url){clearTimeout(tp);tp=setTimeout(()=>{pushNow(1)},4000)}};
-let extra=ld("flux_tx",[]),del=ld("flux_del",[]),xa=ld("flux_assets",[]),adel=ld("flux_actdel",[]),px=ld("flux_px",{}),wl=ld("flux_wl",[]),bud=ld("flux_bud",{limit:0,cats:{}}),fut=ld("flux_fut",[]),wish=ld("flux_wish",[]),snaps=ld("flux_snap",[]),theme=ld("flux_theme","system"),accx=ld("flux_acc",{add:[],ov:{}}),prof=ld("flux_prof",{name:"",rem:1}),ccats=ld("flux_cats",[]),sec=ld("flux_sec",{}),fcat="all",facc="all",fsort="new",fmin="",fmax="",per="m",ccy="USD",wtot=0,wf="all",ai={},inv="overview",wsort="prio",filter="all",q="";
-const applyTheme=()=>{const r=document.documentElement;theme==="system"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",theme)};applyTheme();
+let extra=ld("flux_tx",[]),del=ld("flux_del",[]),xa=ld("flux_assets",[]),adel=ld("flux_actdel",[]),px=ld("flux_px",{}),wl=ld("flux_wl",[]),bud=ld("flux_bud",{limit:0,cats:{}}),fut=ld("flux_fut",[]),wish=ld("flux_wish",[]),snaps=ld("flux_snap",[]),theme=ld("flux_theme","light"),accx=ld("flux_acc",{add:[],ov:{}}),prof=ld("flux_prof",{name:"",rem:1}),ccats=ld("flux_cats",[]),sec=ld("flux_sec",{}),fcat="all",facc="all",fsort="new",fmin="",fmax="",per="m",ccy="USD",wtot=0,wf="all",ai={},inv="overview",wsort="prio",filter="all",q="";
+const applyTheme=()=>{const r=document.documentElement;theme==="system"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",theme);const m=document.querySelector("meta[name=theme-color]");if(m)m.content=getComputedStyle(r).getPropertyValue("--bg").trim()};applyTheme();
 const all=()=>DATA.tx.concat(extra).filter(t=>!del.includes(t.id));
 const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);let R=DATA.fx.rate;
 const us=(n,d=2)=>ccy==="ILS"&&cur==="investments"?il(n*R,d):usRaw(n,d);
 const il=(n,d=2)=>"₪"+Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+// The big number of a page: small sign, heavy digits, gray decimals
+const money=n=>{const p=il(Math.abs(n)).slice(1).split(".");return `<span class="mon" style="--n:${p[0].length+3}">${n<0?"−":""}<i>₪</i>${p[0]}<em>.${p[1]}</em></span>`};
 const usRaw=(n,d=2)=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const sg=(n,f)=>(n<0?"−":"+")+f(Math.abs(n)),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chip=(n,f,p)=>`<span class="chip${n<0?" n":""}">${sg(n,f)}${p==null||!isFinite(p)?"":" ("+sg(p,x=>x.toFixed(1)+"%")+")"}</span>`;
@@ -24,9 +26,9 @@ const CATS=["Food","Eating out","Transport","Personal care","Subscriptions","Sho
 ccats.forEach(c=>{if(!CATS.includes(c))CATS.push(c)});
 const LB={W:"Withdrawal",D:"Deposit",B:"Buy",S:"Sell",V:"Dividend",T:"Tax"};
 const LOGO='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 12c0-5 4-8 9-8h13c-1 3-3 5-7 5H12c-3 0-5 1-6 3z" fill="currentColor"/><path d="M3 26c0-6 4-10 10-10h9c-1 3-3 5-7 5h-3c-3 0-5 2-7 5z" fill="currentColor"/></svg>';
-const IC={home:"M3 11l9-8 9 8v10H3z",accounts:"M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h3",activity:"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",investments:"M4 20V10M10 20V4M16 20v-8M22 20H2"};
+const IC={budget:"M4 20v-7h5v7zM9.5 20V8h5v12zM15 20V4h5v16z",home:"M3 11l9-8 9 8v10H3z",accounts:"M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h3",activity:"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",investments:"M4 20V10M10 20V4M16 20v-8M22 20H2"};
 const ico=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
-const COL=["#86B9D8","#E9B95C","#B8A7E6","#8CBF9A","#E8937A","#E3A1B9","#B7CF7A","#9A9A94"];
+const COL=["#8CC7EE","#B792DC","#FFD25E","#6DBE97","#F2937A","#F0A8C4","#6F42A6","#A7A2B0"];
 function donut(items,f,label){const tot=sum(items.map(i=>i.v));if(!(tot>0))return"";let off=0;const C=2*Math.PI*40;
  const seg=items.map((k,n)=>{const l=k.v/tot*C,s=`<circle r="40" cx="50" cy="50" fill="none" stroke="${k.c||COL[n%8]}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"><title>${esc(k.l)}: ${f(k.v)}</title></circle>`;off+=l;return s}).join("");
  return `<div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 100 100" width="130" height="130" role="img" aria-label="${label}">${seg}</svg><div>${items.map((k,n)=>`<div class="leg"><span class="dot" style="background:${k.c||COL[n%8]}"></span>${esc(k.l)} ${Math.round(k.v/tot*100)}%</div>`).join("")}</div></div><details><summary>Show as table</summary><div class="wrap"><table><tr><th>Name</th><th>Amount</th><th>Share</th></tr>${items.map(k=>`<tr><td>${esc(k.l)}</td><td>${f(k.v)}</td><td>${(k.v/tot*100).toFixed(1)}%</td></tr>`).join("")}</table></div></details>`}

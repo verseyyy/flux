@@ -1,25 +1,23 @@
 // ---- Routing
-const PAGES={home,trends,activity,accounts,investments,budget,wishlist,snapshot,more,settings};
+const PAGES={orbi:orbiPage,bills,home,trends,activity,accounts,investments,budget,wishlist,snapshot,more,settings};
 let cur="home",ptab="open",mf="";
-const go=p=>{cur=p;render(1);try{window.scrollTo(0,0)}catch(e){}};
+const go=p=>{if(p!=="orbi")oq="";cur=p;render(1);try{window.scrollTo(0,0)}catch(e){}};
 function dbg(m){try{toast("Something went wrong","down",{d:m+". Send this text to Claude."})}catch(e){}}
 function buildNav(){const n=$("#nav");
- n.innerHTML='<span class="pillbg"></span>'+[["home","Home"],["accounts","Accounts"],["add"],["activity","Activity"],["investments","Investments"]].map(x=>x[0]==="add"?'<button type="button" class="add" id="add" aria-label="Add">+</button>':`<button type="button" data-go="${x[0]}">${ico(x[0])}${x[1]}</button>`).join("");
+ n.innerHTML=[["home","Home"],["budget","Budget"],["add"],["activity","Activity"],["investments","Investments"]].map(x=>x[0]==="add"?'<button type="button" class="add" id="add" aria-label="Add"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':`<button type="button" data-go="${x[0]}">${ico(x[0])}${x[1]}</button>`).join("");
  n.querySelectorAll("button[data-go]").forEach(b=>b.onclick=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}if(b.dataset.go==="activity")mf="";go(b.dataset.go)});
  $("#add").onclick=()=>{try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}openAdd()};
- const p=n.querySelector(".pillbg");p.style.transition="none";updNav(cur);void p.offsetWidth;p.style.transition="";addEventListener("resize",()=>updNav(cur))}
-function updNav(pg){const n=$("#nav");if(!n)return;n.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go===pg)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const a=n.querySelector("[aria-current=page]"),p=n.querySelector(".pillbg");if(!p)return;if(a){p.style.opacity=1;p.style.width=a.offsetWidth+"px";p.style.transform="translateX("+a.offsetLeft+"px)"}else p.style.opacity=0}
+ updNav(cur)}
+function updNav(pg){const n=$("#nav");if(!n)return;n.querySelectorAll("button[data-go]").forEach(b=>{if(b.dataset.go===pg)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});}
 function render(anim){
  const pg=PAGES[cur]?cur:"home";
  const was=anim===1?[]:[...document.querySelectorAll("#app details")].map(d=>d.open);
- $("#app").innerHTML=PAGES[pg]();
+ document.body.dataset.pg=pg;$("#app").innerHTML=PAGES[pg]();
  if(was.length){const D=document.querySelectorAll("#app details");if(D.length===was.length)D.forEach((d,n)=>d.open=was[n])}
  if(anim===1){const a=$("#app");a.classList.remove("pg");void a.offsetWidth;a.classList.add("pg")}
  updNav(pg);
 
  document.querySelectorAll("#app button").forEach(b=>{b.onclick=function(){try{onClick(this)}catch(x){dbg(x&&x.message||"Unknown error")}}});
- if(anim===1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/750);el.textContent=il(n*(1-Math.pow(1-k,3)),0);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
  const s=$("#q");if(s)s.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
  const w=$("#ws");if(w)w.onchange=e=>{wsort=e.target.value;render()};
  const rf=$("#rf");if(rf)rf.onchange=restoreFile;
@@ -31,6 +29,8 @@ function onClick(el){
  const g=(s)=>el.closest(s),H=(s,f)=>{const b=g(s);if(b){f(b);return 1}};
  if(H("[data-edit]",b=>editTx(b.dataset.edit)))return;
  if(H("[data-stat]",()=>stat.s==="ask"?askConflict():refresh(true)))return;
+ if(H("[data-ask]",b=>{oq=b.dataset.ask;render()}))return;
+ if(H("[data-cat]",b=>catSheet(b.dataset.cat)))return;
  if(H("[data-flow]",b=>flowSheet(b.dataset.flow)))return;
  if(H("[data-futs]",b=>futSheet(b.dataset.futs)))return;
  if(H("[data-wsheet]",b=>wishSheet(b.dataset.wsheet)))return;
@@ -55,7 +55,6 @@ function onClick(el){
  if(H("[data-wl]",b=>wlForm(b.dataset.wl)))return;
  if(H("[data-buy]",b=>{const w=wl.find(x=>x.id===b.dataset.buy);openAsset({k:"S",t:w.t,p:w.p})}))return;
  if(H("[data-bud]",budForm))return;
- if(H("[data-budrm]",()=>confirmDo("Remove budget?","Your monthly limit and category budgets will be cleared. Your expenses stay as they are.","Remove",()=>{bud={limit:0,cats:{}};sv("flux_bud",bud)})))return;
  if(H("[data-q]",b=>quick(b.dataset.q)))return;
  if(H("[data-month]",b=>monthSheet(b.dataset.month)))return;
  if(H("[data-mfclear]",()=>{mf="";render()}))return;

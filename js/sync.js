@@ -10,7 +10,7 @@ function setSync(o){Object.assign(sync,o);try{localStorage.setItem("flux_sync",J
 // Where the last background update stands; shown at the top of every page
 let stat={s:"",t:""},busy=0,asked="",lastRun=0;
 const clock=()=>new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-function showStat(){const b=$("#stat");if(b){b.className="stat "+stat.s;b.textContent=statText()}}
+function showStat(){const b=$("#stat");if(!b)return;b.className="stat "+stat.s;b.textContent=statText();const p=$(stat.s==="ok"?"#sb":"#st");if(p)p.appendChild(b)}
 function setStat(s){stat={s,t:clock()};showStat()}
 const isNewer=u=>!!u&&(!sync.last||u>sync.last);
 // Returns 1 when the sheet has everything this device has

@@ -12,8 +12,10 @@ This repository is public. It holds only the app. Personal data stays on the dev
 | `index.html` | The page itself, only the frame |
 | `css/flux.css` | Colors, spacing, animations |
 | `js/core.js` | Version, saved data, and the calculations |
-| `js/ui.js` | Orbi, icons, charts and small building blocks |
-| `js/pages.js` | Every page: Home, Trends, Accounts, Activity, Investments, Budget, Wishlist, Snapshot, Settings |
+| `js/logos.js` | Brand logos for shops, subscriptions and stocks |
+| `js/orbi.js` | Orbi: the drawing, his moods, what he says and the questions he answers |
+| `js/ui.js` | Icons, category colors, charts and small building blocks |
+| `js/pages.js` | Every page: Home, Budget, Bills, Accounts, Activity, Investments, Trends, Wishlist, Snapshot, Settings |
 | `js/app.js` | Moving between pages and what each button does |
 | `js/popups.js` | Orbi's messages, backup and restore |
 | `js/sync.js` | Google Sheet connection, automatic updates and prices |
@@ -21,7 +23,7 @@ This repository is public. It holds only the app. Personal data stays on the dev
 | `js/forms.js` | The add and edit popups |
 | `js/start.js` | What runs when the app opens |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Home-screen app and offline use |
-| `tests/` | Automatic checks, with made-up data |
+| `tests/` | Automatic checks with made-up data, and the script that draws the icons |
 
 GitHub Pages serves the top level of `main`, so `index.html`, `sw.js`, the manifest and the icons must stay there.
 
