@@ -1,6 +1,6 @@
 # Version history
 
-## 1.1.0
+## 1.1.0 (2026-12-26)
 - Loads the newest data and prices from the Google Sheet when the app opens or comes back to the screen
 - Asks which copy to keep if both the device and the sheet changed, instead of replacing either
 - Faster expenses: remembers the usual category and account, and suggests past entries while typing
