@@ -20,7 +20,7 @@ async function open(sheet, store, opt = {}) {
     if (b.action === 'push') { sheet.state = b.state; sheet.updated = T(++sheet.n) }
     await new Promise(z => setTimeout(z, sheet.slow || 0));
     r.fulfill({ json: { ok: true, updated: sheet.updated, state: b.action === 'pull' ? sheet.state : undefined, stocks: { VOO: 650, AAPL: 250 }, crypto: { BTC: 70000 } } }) });
-  await p.route('https://fonts.g*/**', r => process.env.FONTS ? r.continue() : r.abort());
+  await p.route('https://fonts.g*/**', r => { const f = process.env.FONTS; if (!f) return r.abort(); const u = r.request().url(); r.fulfill(u.includes('css2') ? { path: join(f, 'r.css'), contentType: 'text/css' } : { path: join(f, u.split('/').pop()), headers: { 'access-control-allow-origin': '*' } }) });
   await p.addInitScript(s => { if (!localStorage.seeded) { localStorage.seeded = 1; for (const k in s) if (k !== 'app') localStorage.setItem(k, JSON.stringify(s[k])) } }, store); await p.goto(url); p.ctx = ctx; return p }
 const sheet = () => ({ state: clone(state), updated: T(5), n: 5 }), link = { url: 'https://script.google.com/macros/s/x/exec', token: 't', auto: 1 };
 const local = { ...clone(state), flux_sync: { ...link, last: T(5) }, flux_dirty: 0 };
