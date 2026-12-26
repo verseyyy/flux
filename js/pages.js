@@ -1,20 +1,36 @@
 // ---- Pages
+// The month in four parts: income, bills, categories with a budget, and everything else.
+// Left to spend takes the monthly limit (or, without one, this month's income) minus spending and bills still to come.
+function month(){const E=exp(),e=sum(E.map(t=>t.amt)),i=sum(inc().map(t=>t.amt)),coming=fut.filter(f=>f.st==="planned"&&f.due.slice(0,7)===CUR),plan=sum(coming.map(f=>f.amt));
+ const bill=t=>!!t.fid||t.cat==="Subscriptions",track=t=>!bill(t)&&bud.cats[t.cat]>0,B=E.filter(bill),K=E.filter(track),O=E.filter(t=>!bill(t)&&!track(t)),tot=bud.limit||i,left=tot-e-plan;
+ const n=new Date(),days=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()+1;
+ return{e,i,plan,coming,B,K,O,tot,left,byIncome:!bud.limit,days,week:Math.max(0,days>7?left/days*7:left),kLim:sum(Object.entries(bud.cats).filter(k=>k[1]>0&&k[0]!=="Subscriptions").map(k=>k[1]))}}
+const tsum=L=>sum(L.map(t=>t.amt));
+function leftCard(m,tap){const over=m.left<0,used=m.tot?Math.min(100,(m.e+m.plan)/m.tot*100):0,T=tap?'button type="button" data-go="budget"':"section";
+ return m.tot>0?`<${T} class="card left"><div class="mu">${over?"Over for this month":"Left to spend this month"}</div><div class="huge${over?" over":""}">${il(Math.abs(m.left),0)}</div><div class="bar" role="img" aria-label="${Math.round(used)}% used"><i class="${over?"over":""}" style="width:${used}%"></i></div><div class="wk">${over?`<span class="mu">${il(m.e+m.plan,0)} of ${il(m.tot,0)} used</span>`:`<span><b>${il(m.days>7?m.week:m.left/m.days,0)}</b> <span class="mu">${m.days>7?"for the next 7 days":m.days>1?"a day, "+m.days+" days left":"for today, the last day"}</span></span>`}${over?"":`<span class="mu">of ${il(m.tot,0)}${m.byIncome?" income":""}</span>`}</div></${tap?"button":"section"}>`
+ :`<${T} class="card left"><div class="mu">Spent this month</div><div class="huge">${il(m.e,0)}</div><div class="mu" style="margin-top:14px">Set a monthly budget to see how much is left</div></${tap?"button":"section"}>`}
+const flowRow=(k,c,t,s,v)=>`<button type="button" class="row" data-flow="${k}"><span class="fi" style="--f:${c}"></span><div class="grow"><div class="t">${t}</div><div class="mu">${s}</div></div><div class="amt">${v}</div></button>`;
+function flowCard(m){return `<section class="card flow"><h2>This month</h2>${flowRow("i","var(--bar)","Income","Received so far",il(m.i,0))}${flowRow("b","#8B5CF6","Bills",m.plan?il(m.plan,0)+" still to come":"Nothing more to come",il(tsum(m.B),0))}${m.kLim?flowRow("k","#F59E0B","Tracked categories","of "+il(m.kLim,0)+" planned",il(tsum(m.K),0)):""}${flowRow("o","#8E9188",m.kLim?"Everything else":"Other spending","No fixed plan",il(tsum(m.O),0))}</section>`}
+function flowSheet(k){const m=month(),L={i:inc(),b:m.B,k:m.K,o:m.O}[k].slice().sort((a,b)=>b.date.localeCompare(a.date)),C=k==="b"?m.coming:[];
+ modal({i:"Income",b:"Bills",k:"Tracked categories",o:m.kLim?"Everything else":"Other spending"}[k],`<div class="v lg">${il(tsum(L),0)}</div>${k==="k"?Object.entries(bud.cats).filter(c=>c[1]>0&&c[0]!=="Subscriptions").map(c=>{const s=tsum(m.K.filter(t=>t.cat===c[0]));return `<div style="margin:18px 0"><div class="dh" style="margin:0"><span>${esc(c[0])}</span><span class="mu">${il(s,0)} of ${il(c[1],0)}</span></div><div class="bar"><i style="width:${Math.min(100,s/c[1]*100)}%${s>c[1]?";background:var(--neg)":""}"></i></div></div>`}).join(""):""}
+ ${C.length?`<div class="day">Still to come</div>`+C.map(f=>`<button type="button" class="row" data-futs="${f.id}"><div class="grow"><div class="t" dir="auto">${esc(f.title)}</div><div class="mu">${esc(f.due)}</div></div><div class="amt">${il(f.amt)}</div></button>`).join(""):""}${L.length?`<div class="day">${k==="i"?"Received":"Already paid"}</div>`+L.map(txRow).join(""):C.length?"":'<p class="mu">Nothing here yet this month.</p>'}`);
+ $("#f").querySelectorAll(".row").forEach(b=>b.onclick=()=>{closeM();onClick(b)})}
 function home(){
- const c=calc(),e=sum(exp().map(t=>t.amt)),i=sum(inc().map(t=>t.amt)),lim=bud.limit,rem=lim-e,ipl=c.stV+c.cash-c.dep,crV=sum(crypto().map(x=>x.v));
- const Q=[["exp","Expense","#F43F5E"],["inc","Income","#10B981"],["trade","Trade","#8B5CF6"],["budget","Budget","#F59E0B"]];
+ const c=calc(),m=month(),ipl=c.stV+c.cash-c.dep,crV=sum(crypto().map(x=>x.v));
+ const Q=[["exp","Expense"],["inc","Income"],["trade","Trade"],["budget","Budget"]];
  const rec=all().filter(t=>t.type!=="transfer").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
  const h=new Date().getHours(),gr=h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening";
  const fresh=!DATA.accounts.length&&!DATA.ACT.length&&!extra.length&&!xa.length;
  const snapDue=!fresh&&prof.rem&&new Date().getDate()>=2&&!snaps.some(s=>s.d.slice(0,7)===CUR);
  return topbar()+(fresh?`<div class="remind">${orbi("calm",52)}<div><b>Welcome to Flux</b><span class="mu">Your data is not on this device yet. Connect your Google Sheet to load it.</span><button class="btn p s" type="button" data-go="settings">Connect Google Sheet</button></div></div>`:"")
  +`<div class="greet">${orbi("up",44)}<div class="gh">${gr}${prof.name?", "+esc(prof.name):""}</div></div>
- <section class="top"><div class="mu">Net worth</div><div class="huge" data-n="${Math.round(netWorth())}">${il(netWorth(),0)}</div></section>
- <div class="qa">${Q.map(q=>`<button type="button" data-q="${q[0]}"><span class="qc" style="--c:${q[2]}">${icp(q[0])}</span>${q[1]}</button>`).join("")}</div>
- <button class="card" type="button" data-go="budget"><div class="mu">Spent this month</div><div class="v lg">${il(e,0)}</div>${lim?`<div class="bar" role="img" aria-label="${Math.round(e/lim*100)}% of the budget used"><i style="width:${Math.min(100,e/lim*100)}%;background:${rem<0?"var(--neg)":e/lim>.75?"#F59E0B":"var(--pri)"}"></i></div><div class="mu">${rem<0?il(-rem,0)+" over your budget":il(rem,0)+" left of "+il(lim,0)}</div>`:'<div class="mu">Tap to set a monthly budget</div>'}</button>
+ ${leftCard(m,1)}
+ <div class="qa">${Q.map(q=>`<button type="button" data-q="${q[0]}"><span class="qc">${icp(q[0])}</span>${q[1]}</button>`).join("")}</div>
+ ${flowCard(m)}
+ <section class="card worth"><div class="mu">Net worth</div><div class="v lg" data-n="${Math.round(netWorth())}">${il(netWorth(),0)}</div></section>
  <div class="grid"><button class="card" type="button" data-go="accounts"><div class="mu">Accounts</div><div class="v">${il(cashIL(),0)}</div></button>
  <button class="card" type="button" data-go="investments" data-inv="overview"><div class="mu">Investments</div><div class="v">${il((c.stV+c.cash+crV)*R,0)}</div>${c.dep?`<div class="${ipl<0?"neg":"pos"} dl">${sg(ipl/c.dep*100,x=>x.toFixed(1)+"%")}</div>`:""}</button></div>
  ${snapDue?`<button class="card line" type="button" data-go="snapshot"><span class="grow"><b>Monthly snapshot</b><span class="mu">Save this month's net worth</span></span><span class="go">›</span></button>`:""}
- ${upCard()}
  <section class="card"><div class="dh"><h2>Recent</h2><button class="lnk" type="button" data-go="activity">See all</button></div>${rec.map(txRow).join("")||'<p class="mu">Nothing yet.</p>'}</section>
  <button class="card line" type="button" data-go="trends"><span class="grow"><b>Trends</b><span class="mu">Income, spending and where your money is</span></span><span class="go">›</span></button>${aiCard()}`;
 }
@@ -27,8 +43,6 @@ function spendCard(){const keys=per==="m"?[CUR]:per==="p"?[mk(1)]:[CUR,mk(1),mk(
  return `<section class="card"><div class="dh"><h2>Spending</h2></div><div class="seg">${[["m","This month"],["p","Last month"],["3","3 months"]].map(x=>`<button class="tab" data-per="${x[0]}" aria-pressed="${per===x[0]}">${x[1]}</button>`).join("")}</div>${tot?donut(cats,il,"Spending by category"):emptyS("No expenses in this period.")}${per==="m"&&prev?`<p class="mu">Last month: ${il(prev,0)} · this month is ${il(Math.abs(d),0)}${d>0?" higher":" lower"} so far</p>`:""}</section>`}
 function splitCard(){const c=calc(),it=DATA.accounts.filter(a=>!a.arch&&a.cur==="ILS"&&a.bal!=null&&accBal(a)>0).map(a=>({l:a.name,v:accBal(a)}));it.push({l:"Stocks",v:c.stV*R},{l:"Brokerage cash",v:c.cash*R},{l:"Crypto",v:sum(crypto().map(x=>x.v))*R});
  return `<section class="card"><h2>Where your money is</h2>${donut(it.filter(x=>x.v>0),x=>il(x,0),"Money by place")}</section>`}
-function upCard(){const lim=new Date(Date.now()+14*864e5).toISOString().slice(0,10),L=fut.filter(f=>f.st==="planned"&&f.due<=lim).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
- return L.length?`<section class="card"><div class="dh"><h2>Coming up</h2><button class="lnk" data-go="budget">See all</button></div>${L.map(f=>`<div class="row"><div class="grow"><div class="t">${esc(f.title)}</div><div class="mu">${esc(f.due)}${f.due<TODAY()?" · overdue":""}</div></div><div class="amt">${il(f.amt)}</div></div>`).join("")}</section>`:""}
 function trForm(){const A=DATA.accounts.filter(a=>!a.arch&&a.cur==="ILS").map(a=>[a.id,a.name]);if(A.length<2){toast("You need two accounts. Add another account first, then you can move money between them.","down");return}
  modal("Transfer between accounts",sel("tf","From",A,A[0][0])+sel("tt","To",A,A[1][0])+fld("ta","Amount (₪)","number","",'min="0.01" step="0.01" inputmode="decimal"')+fld("td","Date","date",TODAY())+ac('<button class="btn p" id="ts" type="button">Save</button>'));
  $("#ts").onclick=()=>{const a=num("ta"),f=val("tf"),t=val("tt");if(!(a>0)){werr("Enter an amount.");return}if(f===t){werr("Choose two different accounts.");return}
@@ -105,12 +119,11 @@ function invWatch(){
  <p class="mu">Prices here are the ones you entered. Edit an item to update it.</p>`;
 }
 function budget(){
- const e=exp(),sp=sum(e.map(t=>t.amt)),lim=bud.limit||0,rem=lim-sp,plan=sum(fut.filter(f=>f.st==="planned"&&f.due.slice(0,7)===CUR).map(f=>f.amt)),by={};
+ const e=exp(),sp=sum(e.map(t=>t.amt)),lim=bud.limit||0,plan=sum(fut.filter(f=>f.st==="planned"&&f.due.slice(0,7)===CUR).map(f=>f.amt)),by={};
  e.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
  const al=bud.al||[75,90],st=p=>p>=100?"Over budget":p>=al[1]?al[1]+"% reached":p>=al[0]?al[0]+"% reached":"On track",bar=p=>`<div class="bar" role="img" aria-label="${Math.round(p)}% used"><i style="width:${Math.min(100,p)}%"></i></div>`;
  const cl=Object.entries(bud.cats).filter(k=>k[1]>0);
- return topbar()+head("Budget","","more")+`${lim?`<section class="card hero"><div class="mu">Left to spend this month</div><div class="big">${il(rem)}</div><div class="mu">Spent ${il(sp)} of ${il(lim)} · ${st(sp/lim*100)}</div></section>
- <div class="tiles">${tile("Bills still coming",il(plan,0))}${tile("Left after bills",il(rem-plan,0))}</div>`:'<div class="note">No budget yet. Set a monthly limit and optional category budgets.</div>'}
+ return topbar()+head("Budget","","more")+`${leftCard(month())}<div class="tiles">${tile("Spent",il(sp,0))}${tile("Bills to come",il(plan,0))}</div>
  <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-bud="1">${lim?"Edit budget":"Set budget"}</button>${lim||cl.length?'<button class="btn" data-budrm="1">Remove budget</button>':""}</p>
  ${cl.length?`<section class="card"><h2>By category</h2>${cl.map(k=>{const s=by[k[0]]||0,p=s/k[1]*100;return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${esc(k[0])}</span><span class="mu">${il(s)} of ${il(k[1])} · ${st(p)}</span></div>${bar(p)}</div>`}).join("")}</section>`:""}
  <section class="card"><h2>Upcoming expenses</h2><p><button class="btn s" data-fut="new">Add expected expense</button></p>${fut.length?fut.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(f=>`<button type="button" class="row" data-futs="${f.id}"><div class="grow"><div class="t" dir="auto">${esc(f.title)}</div><div class="mu">${f.st==="planned"?esc(f.due)+(f.rec?" · monthly":""):esc(f.st)}</div></div><div class="amt">${il(f.amt)}</div></button>`).join(""):'<p class="mu">Add subscriptions or bills you know are coming.</p>'}</section>`;
@@ -125,7 +138,7 @@ function wishlist(){
 function snapshot(){
  const L=snaps.slice().sort((a,b)=>b.d.localeCompare(a.d)),C=L.slice().reverse(),mx=Math.max(...C.map(s=>s.net),1);
  return topbar()+head("Monthly snapshot","","more")+`<p><button class="btn p" data-snap="new">Take snapshot</button></p><p class="mu">A saved record of your net worth, best taken on the 2nd of each month.</p>
- ${C.length>1?`<section class="card"><h2>Net worth over time</h2><svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Net worth by snapshot">${C.map((s,n)=>{const w=300/C.length,h=s.net/mx*95;return `<rect x="${n*w+6}" y="${105-h}" width="${w-12}" height="${h}" rx="4" fill="#2563EB"><title>${esc(s.d)}: ${il(s.net,0)}</title></rect><text x="${n*w+w/2}" y="118" font-size="9" text-anchor="middle" fill="#94A3B8">${s.d.slice(2,7)}</text>`}).join("")}</svg></section>`:""}
+ ${C.length>1?`<section class="card"><h2>Net worth over time</h2><svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Net worth by snapshot">${C.map((s,n)=>{const w=300/C.length,h=s.net/mx*95;return `<rect x="${n*w+6}" y="${105-h}" width="${w-12}" height="${h}" rx="4" fill="var(--bar)"><title>${esc(s.d)}: ${il(s.net,0)}</title></rect><text x="${n*w+w/2}" y="118" font-size="9" text-anchor="middle" fill="#94A3B8">${s.d.slice(2,7)}</text>`}).join("")}</svg></section>`:""}
  ${L.length>1?(()=>{const a=L[0],b=L[1],r=(x,k)=>(x[k]||0)*x.rate,row=(n,v)=>`<div class="row"><div class="grow">${n}</div>${chip(v,x=>il(x,0))}</div>`;return `<section class="card"><h2>Since the previous snapshot (${esc(b.d)})</h2>${row("Cash and savings",a.cash-b.cash)}${row("Stocks",r(a,"st")-r(b,"st"))}${row("Broker cash",r(a,"bc")-r(b,"bc"))}${row("Crypto",r(a,"cr")-r(b,"cr"))}${row("Debts",-(a.li-b.li))}${row("Net worth",a.net-b.net)}</section>`})():""}
  <section class="card"><h2>History</h2>${L.length?L.map((s,n)=>{const p=L[n+1];return `<div class="row"><div class="grow"><details class="plain"><summary>${esc(s.d)} · ${il(s.net,0)}</summary><div class="mu">Cash ${il(s.cash,0)} · Stocks ${us(s.st,0)} · Broker cash ${us(s.bc,0)} · Crypto ${us(s.cr,0)} · Debts ${il(s.li,0)} · rate ${s.rate}</div>${s.accs&&Object.keys(s.accs).length?`<div class="mu">${Object.entries(s.accs).map(e=>esc(e[0])+" "+il(e[1],0)).join(" · ")}</div>`:""}</details></div>${p?chip(s.net-p.net,x=>il(x,0)):""}<button class="x" data-snaprm="${s.id}" aria-label="Remove snapshot">×</button></div>`}).join(""):'<p class="mu">No snapshots yet.</p>'}</section>`;
 }

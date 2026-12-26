@@ -23,11 +23,11 @@ This repository is public. It holds only the app. Personal data stays on the dev
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Home-screen app and offline use |
 | `tests/` | Automatic checks, with made-up data |
 
-GitHub Pages serves the top level of `master`, so `index.html`, `sw.js`, the manifest and the icons must stay there.
+GitHub Pages serves the top level of `main`, so `index.html`, `sw.js`, the manifest and the icons must stay there.
 
 ## Making a new version
 
-1. Work on a branch, not on `master`. Whatever is on `master` is live.
+1. Work on a branch, not on `main`. Whatever is on `main` is live.
 2. Raise the version in `js/core.js`, `sw.js` and the `?v=` links in `index.html`, and add a line to `CHANGELOG.md`.
 3. Run `npm i --no-save playwright && node tests/check.mjs`. Add a folder name at the end to also get screenshots.
-4. Merge to `master`. The site updates in a minute or two.
+4. Merge to `main`. The site updates in a minute or two.

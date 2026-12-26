@@ -4,6 +4,8 @@
 - Loads the newest data and prices from the Google Sheet when the app opens or comes back to the screen
 - Asks which copy to keep if both the device and the sheet changed, instead of replacing either
 - Faster expenses: remembers the usual category and account, and suggests past entries while typing
+- New lime look on dark gray, matching the icon
+- Home leads with how much is left to spend this month and for the next 7 days, then income, bills, tracked categories and other spending
 - Roomier pages. Home shows the essentials, and the charts moved to a new Trends page
 - Edit, pay and delete buttons moved from the lists into a popup that opens with a tap
 - Orbi's messages are animated cards with a clear title and explanation

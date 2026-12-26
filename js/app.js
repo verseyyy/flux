@@ -31,6 +31,7 @@ function onClick(el){
  const g=(s)=>el.closest(s),H=(s,f)=>{const b=g(s);if(b){f(b);return 1}};
  if(H("[data-edit]",b=>editTx(b.dataset.edit)))return;
  if(H("[data-stat]",()=>stat.s==="ask"?askConflict():refresh(true)))return;
+ if(H("[data-flow]",b=>flowSheet(b.dataset.flow)))return;
  if(H("[data-futs]",b=>futSheet(b.dataset.futs)))return;
  if(H("[data-wsheet]",b=>wishSheet(b.dataset.wsheet)))return;
  if(H("[data-accadd]",()=>accForm()))return;
