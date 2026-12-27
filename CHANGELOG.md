@@ -1,6 +1,6 @@
 # Version history
 
-## 1.1.1 (not released yet)
+## 1.1.1 (2026-12-27)
 - The dollar rate updates by itself from the Google Sheet, together with the stock and crypto prices. Until now it stayed at the last typed rate
 
 ## 1.1.0 (2026-12-26)
