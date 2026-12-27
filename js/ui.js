@@ -3,7 +3,7 @@ async function ask(lang){
  ai={busy:1};render();
  try{const s=window.claude&&await claude.use("sample");if(!s)throw{code:"na"};
   const c=calc(),cr=crypto(),by={};exp().forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
-  const snap={usdIls:{rate:R,date:DATA.fx.date},netWorthILS:Math.round(netWorth()),cashAccountsILS:cashIL(),
+  const snap={usdIls:{rate:R,date:fx().date},netWorthILS:Math.round(netWorth()),cashAccountsILS:cashIL(),
    brokerage:{marketValueWithCashUSD:c.stV+c.cash,marketValueWithoutCashUSD:c.stV,freeCashUSD:c.cash,depositedUSD:c.dep,totalGainLossUSD:c.stV+c.cash-c.dep,realizedUSD:c.real,unrealizedUSD:c.unr,dividendsUSD:c.div,taxChargedUSD:c.tax,feesUSD:c.fee,costILS:c.costIL,worthNowILS:(c.stV+c.cash)*R,pricesAsOf:DATA.PDATE,holdings:c.hold.map(h=>({t:h.t,valueUSD:+h.v.toFixed(2),gainLossPct:+(h.pl/h.cost*100).toFixed(1)}))},
    crypto:{valueUSD:sum(cr.map(x=>x.v)),depositedILS:sum(DATA.cryptoDepositsILS),note:"coin prices manual and undated"},
    spendingThisMonthILS:{total:sum(exp().map(t=>t.amt)),byCategory:by},budget:bud.limit?{limitILS:bud.limit}:null,watchlist:wl.map(w=>w.t)};

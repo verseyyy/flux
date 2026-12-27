@@ -1,5 +1,5 @@
 // Change VERSION here, in js/core.js and in the ?v= links in index.html together (node tests/check.mjs verifies it)
-const VERSION = '1.1.0', V = 'flux-' + VERSION;
+const VERSION = '1.1.1', V = 'flux-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   ...['css/flux.css', 'js/core.js', 'js/logos.js', 'js/orbi.js', 'js/ui.js', 'js/pages.js', 'js/app.js', 'js/popups.js', 'js/sync.js', 'js/import.js', 'js/forms.js', 'js/start.js'].map(f => f + '?v=' + VERSION)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

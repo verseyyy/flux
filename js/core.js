@@ -1,4 +1,4 @@
-const VERSION="1.1.0";
+const VERSION="1.1.1";
 const SEED={fx:{rate:3.3259,date:"2026-12-02"},ROUND:0,rates:{},accounts:[],tx:[],ACT:[],PRICE:{},PDATE:"",crypto:[],cryptoDepositsILS:[],CBUY:[]};
 let DATA=(()=>{try{return JSON.parse(localStorage.getItem("flux_base"))}catch(e){return null}})()||SEED;
 // ---- Per-device storage (nothing here is written to the workbook yet)
@@ -11,7 +11,10 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SKEY
 let extra=ld("flux_tx",[]),del=ld("flux_del",[]),xa=ld("flux_assets",[]),adel=ld("flux_actdel",[]),px=ld("flux_px",{}),wl=ld("flux_wl",[]),bud=ld("flux_bud",{limit:0,cats:{}}),fut=ld("flux_fut",[]),wish=ld("flux_wish",[]),snaps=ld("flux_snap",[]),theme=ld("flux_theme","light"),accx=ld("flux_acc",{add:[],ov:{}}),prof=ld("flux_prof",{name:"",rem:1}),ccats=ld("flux_cats",[]),sec=ld("flux_sec",{}),fcat="all",facc="all",fsort="new",fmin="",fmax="",per="m",ccy="USD",wtot=0,wf="all",ai={},inv="overview",wsort="prio",filter="all",q="";
 const applyTheme=()=>{const r=document.documentElement;theme==="system"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",theme);const m=document.querySelector("meta[name=theme-color]");if(m)m.content=getComputedStyle(r).getPropertyValue("--bg").trim()};applyTheme();
 const all=()=>DATA.tx.concat(extra).filter(t=>!del.includes(t.id));
-const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);let R=DATA.fx.rate;
+const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);
+// The dollar rate: the live one from the sheet (kept with the prices as USDILS), or the last typed one if that is newer
+const fx=()=>{const l=px.USDILS;return l&&l.p>0&&l.d>=DATA.fx.date?{rate:l.p,date:l.d}:DATA.fx};
+let R=fx().rate;
 const us=(n,d=2)=>ccy==="ILS"&&cur==="investments"?il(n*R,d):usRaw(n,d);
 const il=(n,d=2)=>"₪"+Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 // The big number of a page: small sign, heavy digits, gray decimals

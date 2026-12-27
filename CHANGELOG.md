@@ -1,5 +1,8 @@
 # Version history
 
+## 1.1.1 (not released yet)
+- The dollar rate updates by itself from the Google Sheet, together with the stock and crypto prices. Until now it stayed at the last typed rate
+
 ## 1.1.0 (2026-12-26)
 - Loads the newest data and prices from the Google Sheet when the app opens or comes back to the screen
 - Asks which copy to keep if both the device and the sheet changed, instead of replacing either

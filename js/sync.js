@@ -23,7 +23,7 @@ async function pushNow(silent,force){try{
  const j=await sx("push",{state:st});setSync({last:j.updated,at:Date.now()});syncErr="";if(edits===mark)setDirty(0);setStat("ok");
  if(!silent){render();toast("Saved to your Google Sheet")}else if(cur==="settings")softRender();return 1
  }catch(e){syncErr=e.message;if(!silent)toast(e.message,"down");setStat(navigator.onLine===false?"off":"err");return 0}}
-function reloadAll(){DATA=ld("flux_base",null)||SEED;R=DATA.fx.rate;extra=ld("flux_tx",[]);del=ld("flux_del",[]);xa=ld("flux_assets",[]);adel=ld("flux_actdel",[]);px=ld("flux_px",{});wl=ld("flux_wl",[]);bud=ld("flux_bud",{limit:0,cats:{}});fut=ld("flux_fut",[]);wish=ld("flux_wish",[]);snaps=ld("flux_snap",[]);accx=ld("flux_acc",{add:[],ov:{}});prof=ld("flux_prof",{name:"",rem:1});ccats=ld("flux_cats",[]);sec=ld("flux_sec",{});ccats.forEach(c=>{if(!CATS.includes(c))CATS.push(c)});applyAcc()}
+function reloadAll(){DATA=ld("flux_base",null)||SEED;extra=ld("flux_tx",[]);del=ld("flux_del",[]);xa=ld("flux_assets",[]);adel=ld("flux_actdel",[]);px=ld("flux_px",{});R=fx().rate;wl=ld("flux_wl",[]);bud=ld("flux_bud",{limit:0,cats:{}});fut=ld("flux_fut",[]);wish=ld("flux_wish",[]);snaps=ld("flux_snap",[]);accx=ld("flux_acc",{add:[],ov:{}});prof=ld("flux_prof",{name:"",rem:1});ccats=ld("flux_cats",[]);sec=ld("flux_sec",{});ccats.forEach(c=>{if(!CATS.includes(c))CATS.push(c)});applyAcc()}
 // The copy in the sheet, checked before anything on this device is replaced
 async function readSheet(){const j=await sx("pull"),st=j.state||{};if(st.app!=="flux")throw new Error("The sheet has no Flux data yet. Press Save to sheet now on the device that has your data.");
  if(!hasBase(st.flux_base)){if(!hasBase(DATA))throw new Error("The copy in your sheet has no accounts or history. Press Save to sheet now on the device that has your data.");delete st.flux_base}
@@ -54,6 +54,7 @@ function confirmDoPlain(t,m,l,fn){modal(t,`<p class="mu">${m}</p>${ac(`<button c
 // Prices are saved on this device without counting as a change, so refreshing them never causes a conflict
 async function loadPrices(){const j=await sx("prices");let n=0;await idle();
  [[calc().hold,j.stocks],[crypto(),j.crypto]].forEach(([L,P])=>L.forEach(x=>{if(P&&P[x.t]>0){px[x.t]={p:P[x.t],d:TODAY(),s:1};n++}}));
+ const usd=j.crypto&&j.crypto.USDILS;if(usd>1&&usd<10){px.USDILS={p:+usd.toFixed(4),d:TODAY(),s:1};R=fx().rate;n++}
  if(n)try{localStorage.setItem("flux_px",JSON.stringify(px))}catch(e){}return n}
 async function pricesNow(){toast("Getting prices","load");try{const n=await loadPrices();render();n?toast(n+" prices updated from your sheet"):toast("No matching prices found in the sheet","calm")}catch(e){toast(e.message,"down")}}
 function readSyncFields(){const u=($("#su").value||"").trim(),t=($("#sk").value||"").trim();if(u&&!/^https:\/\/script\.google\.com\//.test(u)){toast("Check the link. It should start with https://script.google.com/","down");return false}setSync({url:u,token:t,auto:$("#sa").checked?1:0});return true}

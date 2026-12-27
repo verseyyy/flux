@@ -19,7 +19,7 @@ async function open(sheet, store, opt = {}) {
   await p.route('https://script.google.com/**', async r => { const b = JSON.parse(r.request().postData()); p.calls.push(b.action); if (sheet.down) return r.abort();
     if (b.action === 'push') { sheet.state = b.state; sheet.updated = T(++sheet.n) }
     await new Promise(z => setTimeout(z, sheet.slow || 0));
-    r.fulfill({ json: { ok: true, updated: sheet.updated, state: b.action === 'pull' ? sheet.state : undefined, stocks: { VOO: 650, AAPL: 250 }, crypto: { BTC: 70000 } } }) });
+    r.fulfill({ json: { ok: true, updated: sheet.updated, state: b.action === 'pull' ? sheet.state : undefined, stocks: { VOO: 650, AAPL: 250 }, crypto: { BTC: 70000, ...(sheet.usd ? { USDILS: sheet.usd } : {}) } } }) });
   await p.route('https://fonts.g*/**', r => { const f = process.env.FONTS; if (!f) return r.abort(); const u = r.request().url(); r.fulfill(u.includes('css2') ? { path: join(f, 'r.css'), contentType: 'text/css' } : { path: join(f, u.split('/').pop()), headers: { 'access-control-allow-origin': '*' } }) });
   await p.addInitScript(s => { if (!localStorage.seeded) { localStorage.seeded = 1; for (const k in s) if (k !== 'app') localStorage.setItem(k, JSON.stringify(s[k])) } }, store); await p.goto(url); p.ctx = ctx; return p }
 const sheet = () => ({ state: clone(state), updated: T(5), n: 5 }), link = { url: 'https://script.google.com/macros/s/x/exec', token: 't', auto: 1 };
@@ -32,6 +32,13 @@ jobs.push(async () => { const s = sheet(), p = await open(s, { flux_sync: link }
   assert.match(await p.locator('#stat').innerText(), /^Updated/); ok('an empty device loads data and prices on open, and does not write to the sheet'); await shot(p, '01-home'); await shot(p, '01-home-full', 1); assert.deepEqual(p.errs, []); await p.ctx.close() });
 jobs.push(async () => { const s = sheet(); s.state.flux_tx = [{ id: 'NEW-9', date: '2026-01-02', type: 'expense', amt: 5, cat: 'Food', desc: 'From other device', acc: 'ACC-003' }]; s.updated = T(6); const p = await open(s, local); await idle(p);
   assert.equal(await p.evaluate(() => extra.length), 1); ok('newer sheet data loads by itself when this device has nothing unsaved'); await p.ctx.close() });
+jobs.push(async () => { const s = { ...sheet(), usd: 3.299355 }, p = await open(s, local); await idle(p);
+  assert.deepEqual(await p.evaluate(() => [R, fx().date === TODAY(), dirty, DATA.fx.rate]), [3.2994, true, 0, 3.5]); assert.equal(s.n, 5);
+  const [a, b] = await p.evaluate(() => { const n = netWorth(); R = 3.5; const o = netWorth(); R = 3.2994; return [n, o] }); assert(a !== b);
+  await p.evaluate(() => go('settings')); assert.match(await p.locator('#app').textContent(), /USD\/ILS 3\.2994/);
+  s.down = 1; await p.reload(); await idle(p); assert.equal(await p.evaluate(() => R), 3.2994); s.down = 0;
+  s.updated = T(6); s.state.flux_px = {}; s.usd = 0; await p.evaluate(() => refresh()); await idle(p); assert.equal(await p.evaluate(() => R), 3.5); s.usd = 999; await p.evaluate(() => refresh()); await idle(p); assert.equal(await p.evaluate(() => R), 3.5);
+  ok('the dollar rate updates from the sheet, stays after a restart, and never counts as a change'); assert.deepEqual(p.errs, []); await p.ctx.close() });
 for (const d of [1, undefined]) jobs.push(async () => { const s = sheet(); s.updated = T(6); s.state.flux_wish = []; const l = clone(local); if (d) l.flux_dirty = 1; else delete l.flux_dirty; const p = await open(s, l); await idle(p);
   assert.equal(await p.evaluate(() => wish.length), 1); assert.equal(s.n, 5); assert.match(await msg(p), /newer copy/); if (d) await shot(p, '09-choice');
   await p.click('#toast .btn'); if (d) await shot(p, '10-choice-popup'); await p.click(d ? '#kD' : '#kS'); await p.waitForFunction(() => dirty === 0);
